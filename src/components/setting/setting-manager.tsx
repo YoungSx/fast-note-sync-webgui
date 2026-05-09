@@ -2,8 +2,9 @@ import { useVaultHandle } from "@/components/api-handle/vault-handle";
 import { VaultType } from "@/lib/types/vault";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FileJson, Search, RefreshCw, Plus, X } from "lucide-react";
+import { FileJson, Search, RefreshCw, Plus, X, Key } from "lucide-react";
 import { SettingList } from "./setting-list";
+import { ApiKeyManager } from "./api-key-manager";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,8 @@ export function SettingManager({ vault, onVaultChange }: SettingManagerProps) {
     const { t } = useTranslation();
     const { handleVaultList } = useVaultHandle();
     const [vaults, setVaults] = useState<VaultType[]>([]);
-    
+    const [view, setView] = useState<"settings" | "api-keys">("settings");
+
     // Lifted states for Sync Log style header controls
     const [searchKeyword, setSearchKeyword] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
@@ -51,78 +53,96 @@ export function SettingManager({ vault, onVaultChange }: SettingManagerProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                    {/* Search Field */}
-                    <div className="relative flex-1 lg:w-64 group min-w-[200px]">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none group-focus-within:text-primary transition-colors" />
-                        <Input
-                            type="text"
-                            placeholder={t("ui.common.search")}
-                            className="h-10 pl-9 pr-10 rounded-xl bg-card border-border hover:bg-muted/50 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium shadow-sm"
-                            value={searchKeyword}
-                            onChange={(e) => {
-                                setSearchKeyword(e.target.value);
-                                setCurrentPage(1);
-                            }}
-                        />
-                        {searchKeyword && (
-                            <button
-                                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
-                                onClick={() => {
-                                    setSearchKeyword("");
-                                    setCurrentPage(1);
-                                }}
-                            >
-                                <X className="h-3.5 w-3.5" />
-                            </button>
-                        )}
-                    </div>
+                    {/* API Key toggle */}
+                    <Button
+                        variant={view === "api-keys" ? "default" : "outline"}
+                        className="h-10 rounded-xl shadow-sm"
+                        onClick={() => setView(view === "api-keys" ? "settings" : "api-keys")}
+                    >
+                        <Key className="h-4 w-4 mr-1.5" />
+                        {t("ui.apiKey.title")}
+                    </Button>
 
-                    {/* Vault Selector */}
-                    <div className="flex flex-col gap-1.5 min-w-[140px]">
-                        <Select value={vault} onValueChange={(v) => { onVaultChange(v); setCurrentPage(1); }}>
-                            <SelectTrigger className="rounded-xl h-10 bg-card border border-border hover:bg-muted/50 transition-all shadow-sm font-medium">
-                                <SelectValue placeholder={t("ui.common.selectVault")} />
-                            </SelectTrigger>
-                            <SelectContent className="rounded-xl shadow-xl">
-                                {vaults.map((v) => (
-                                    <SelectItem key={v.id} value={v.vault} className="rounded-lg">
-                                        {v.vault}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                    {view === "settings" && (
+                        <>
+                            {/* Search Field */}
+                            <div className="relative flex-1 lg:w-64 group min-w-[200px]">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none group-focus-within:text-primary transition-colors" />
+                                <Input
+                                    type="text"
+                                    placeholder={t("ui.common.search")}
+                                    className="h-10 pl-9 pr-10 rounded-xl bg-card border-border hover:bg-muted/50 focus:border-primary/50 focus:ring-primary/20 transition-all font-medium shadow-sm"
+                                    value={searchKeyword}
+                                    onChange={(e) => {
+                                        setSearchKeyword(e.target.value);
+                                        setCurrentPage(1);
+                                    }}
+                                />
+                                {searchKeyword && (
+                                    <button
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors"
+                                        onClick={() => {
+                                            setSearchKeyword("");
+                                            setCurrentPage(1);
+                                        }}
+                                    >
+                                        <X className="h-3.5 w-3.5" />
+                                    </button>
+                                )}
+                            </div>
 
-                    {/* Actions */}
-                    <div className="flex items-center gap-2">
-                        <Button 
-                            variant="outline" 
-                            size="icon" 
-                            className="h-10 w-10 rounded-xl bg-card border-border hover:bg-muted/50 transition-all shadow-sm"
-                            onClick={handleRefresh}
-                            title={t("ui.common.refresh")}
-                        >
-                            <RefreshCw className="h-4 w-4" />
-                        </Button>
-                        <Button 
-                            onClick={() => onAddFn?.()}
-                            className="h-10 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all font-bold px-4"
-                        >
-                            <Plus className="h-4 w-4 mr-1.5" />
-                            <span>{t("ui.common.add")}</span>
-                        </Button>
-                    </div>
+                            {/* Vault Selector */}
+                            <div className="flex flex-col gap-1.5 min-w-[140px]">
+                                <Select value={vault} onValueChange={(v) => { onVaultChange(v); setCurrentPage(1); }}>
+                                    <SelectTrigger className="rounded-xl h-10 bg-card border border-border hover:bg-muted/50 transition-all shadow-sm font-medium">
+                                        <SelectValue placeholder={t("ui.common.selectVault")} />
+                                    </SelectTrigger>
+                                    <SelectContent className="rounded-xl shadow-xl">
+                                        {vaults.map((v) => (
+                                            <SelectItem key={v.id} value={v.vault} className="rounded-lg">
+                                                {v.vault}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="flex items-center gap-2">
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    className="h-10 w-10 rounded-xl bg-card border-border hover:bg-muted/50 transition-all shadow-sm"
+                                    onClick={handleRefresh}
+                                    title={t("ui.common.refresh")}
+                                >
+                                    <RefreshCw className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    onClick={() => onAddFn?.()}
+                                    className="h-10 rounded-xl shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all font-bold px-4"
+                                >
+                                    <Plus className="h-4 w-4 mr-1.5" />
+                                    <span>{t("ui.common.add")}</span>
+                                </Button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
 
-            <SettingList
-                vault={vault}
-                searchKeyword={searchKeyword}
-                currentPage={currentPage}
-                onPageChange={setCurrentPage}
-                refreshSignal={refreshSignal}
-                onRegisterAdd={(fn) => setOnAddFn(() => fn)}
-            />
+            {view === "api-keys" ? (
+                <ApiKeyManager onBack={() => setView("settings")} />
+            ) : (
+                <SettingList
+                    vault={vault}
+                    searchKeyword={searchKeyword}
+                    currentPage={currentPage}
+                    onPageChange={setCurrentPage}
+                    refreshSignal={refreshSignal}
+                    onRegisterAdd={(fn) => setOnAddFn(() => fn)}
+                />
+            )}
         </div>
     );
 }
