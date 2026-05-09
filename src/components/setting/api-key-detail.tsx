@@ -18,7 +18,9 @@ import { useApiKeyHandle } from "@/components/api-handle/api-key-handle"
 import { useVaultHandle } from "@/components/api-handle/vault-handle"
 import { PermissionTree, toPolicyItems } from "@/components/setting/permission-tree"
 import { formatRelativeTime } from "@/lib/utils/relative-time"
+import { cn } from "@/lib/utils"
 import type { APIKey, PermissionNode } from "@/lib/types/api-key"
+import { maskToken } from "@/lib/types/api-key"
 import type { VaultType } from "@/lib/types/vault"
 
 interface ApiKeyDetailProps {
@@ -36,6 +38,8 @@ export function ApiKeyDetail({ apiKey, onRefresh }: ApiKeyDetailProps) {
   const [saving, setSaving] = useState(false)
   const [vaults, setVaults] = useState<VaultType[]>([])
   const [vault, setVault] = useState<string>("")
+  const [isDirty, setIsDirty] = useState(false)
+  const [savedSignal, setSavedSignal] = useState(0)
 
   // Load vaults on mount
   useEffect(() => {
@@ -52,6 +56,16 @@ export function ApiKeyDetail({ apiKey, onRefresh }: ApiKeyDetailProps) {
     toast.success(t("ui.common.copied"))
   }
 
+  // Warn before leaving page with unsaved changes
+  useEffect(() => {
+    if (!isDirty) return
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+    }
+    window.addEventListener("beforeunload", handler)
+    return () => window.removeEventListener("beforeunload", handler)
+  }, [isDirty])
+
   const handleSave = () => {
     if (!vault) return
     setSaving(true)
@@ -61,6 +75,8 @@ export function ApiKeyDetail({ apiKey, onRefresh }: ApiKeyDetailProps) {
       policies,
       () => {
         setSaving(false)
+        setSavedSignal((s) => s + 1)
+        setIsDirty(false)
         toast.success(t("ui.apiKey.permissionsSaved"))
       },
       () => setSaving(false),
@@ -75,7 +91,7 @@ export function ApiKeyDetail({ apiKey, onRefresh }: ApiKeyDetailProps) {
     )
   }
 
-  const maskedToken = `${apiKey.tokenPrefix}••••••••••`
+  const maskedToken = maskToken(apiKey.tokenPrefix)
 
   return (
     <div className="space-y-5">
@@ -136,6 +152,9 @@ export function ApiKeyDetail({ apiKey, onRefresh }: ApiKeyDetailProps) {
           <Shield className="h-3.5 w-3.5" />
           {t("ui.apiKey.accessPermissions")}
         </h4>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          {t("ui.apiKey.permissionsHelp")}
+        </p>
 
         {/* Vault selector */}
         {vaults.length > 0 && (
@@ -163,6 +182,8 @@ export function ApiKeyDetail({ apiKey, onRefresh }: ApiKeyDetailProps) {
             vault={vault}
             apiKeyId={apiKey.id}
             onPoliciesChange={setPermissionNodes}
+            onDirtyChange={setIsDirty}
+            savedSignal={savedSignal}
           />
         )}
 
@@ -170,8 +191,13 @@ export function ApiKeyDetail({ apiKey, onRefresh }: ApiKeyDetailProps) {
           size="sm"
           onClick={handleSave}
           disabled={saving || !vault}
+          className={cn(isDirty && !saving && "ring-2 ring-primary/30")}
         >
-          {saving ? t("ui.common.loading") : t("ui.apiKey.savePermissions")}
+          {saving
+            ? t("ui.common.loading")
+            : isDirty
+              ? t("ui.apiKey.savePermissionsUnsaved")
+              : t("ui.apiKey.savePermissions")}
         </Button>
       </div>
 

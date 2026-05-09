@@ -15,6 +15,19 @@ export interface APIKey {
   updatedAt: string
 }
 
+/** API Key 状态常量 */
+export const API_KEY_STATUS = {
+  DISABLED: 0,
+  ACTIVE: 1,
+  EXPIRED: 2,
+  EXPIRING: 3,
+} as const
+
+/** 将 token 前缀格式化为带遮罩的显示文本 */
+export function maskToken(tokenPrefix: string): string {
+  return `${tokenPrefix}••••••••••`
+}
+
 /**
  * Casbin ACL 策略项
  */

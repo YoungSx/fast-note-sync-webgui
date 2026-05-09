@@ -128,6 +128,21 @@ export function Tooltip({
     setIsVisible(false)
   }
 
+  const handleTouchStart = () => {
+    if (disabled) return
+    setIsVisible(true)
+    // Auto-hide after 2s so users can read the tooltip on touch devices
+    if (timerRef.current) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
+      setIsVisible(false)
+    }, 2000)
+  }
+
+  const handleTouchEnd = () => {
+    // Don't hide immediately — let the auto-hide timer handle it
+    // so the tooltip stays visible long enough to read
+  }
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       setIsVisible(false)
@@ -200,6 +215,8 @@ export function Tooltip({
       ref={triggerRef}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       onKeyDown={handleKeyDown}
       role="button"
       tabIndex={0}

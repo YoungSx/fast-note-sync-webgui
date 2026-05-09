@@ -44,6 +44,8 @@
   --sidebar-ring: #34322d;
   --glow-1: rgba(52, 50, 45, 0.1);
   --glow-2: rgba(133, 132, 129, 0.1);
+  --warning: oklch(0.75 0.16 65);
+  --warning-foreground: oklch(0.25 0.06 65);
 
   /* 圆角系统 */
   --radius: 0.5rem;
@@ -251,6 +253,8 @@
   --sidebar-ring: oklch(0.7 0.15 50);
   --glow-1: oklch(0.7 0.15 50);
   --glow-2: oklch(0.75 0.12 35);
+  --warning: oklch(0.7 0.18 50);
+  --warning-foreground: oklch(0.25 0.06 50);
 }
 
 /* ========== 玫瑰色配色方案 (rose) ========== */
@@ -362,6 +366,8 @@ html.dark[data-color-scheme="default"],
   --sidebar-ring: #ededed;
   --glow-1: rgba(237, 237, 237, 0.1);
   --glow-2: rgba(161, 161, 161, 0.1);
+  --warning: oklch(0.55 0.16 65);
+  --warning-foreground: oklch(0.95 0.02 65);
 }
 
 /* ========== 深色主题 - 绿色系 (默认) ========== */
@@ -572,6 +578,8 @@ html.dark[data-color-scheme="orange"],
   --sidebar-ring: oklch(0.7 0.15 50);
   --glow-1: oklch(0.45 0.18 50);
   --glow-2: oklch(0.5 0.15 35);
+  --warning: oklch(0.5 0.18 50);
+  --warning-foreground: oklch(0.95 0.02 50);
 }
 
 /* ========== 深色主题 - 玫瑰色 (rose) ========== */
@@ -666,6 +674,8 @@ html.dark[data-color-scheme="teal"],
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

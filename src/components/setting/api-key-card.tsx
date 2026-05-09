@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tooltip } from "@/components/ui/tooltip"
-import { APIKey } from "@/lib/types/api-key"
+import { APIKey, API_KEY_STATUS, maskToken } from "@/lib/types/api-key"
 import { cn } from "@/lib/utils"
 import { formatRelativeTime } from "@/lib/utils/relative-time"
 
@@ -46,16 +46,16 @@ export function ApiKeyCard({
 
   const renderStatusBadge = () => {
     switch (apiKey.status) {
-      case 1:
+      case API_KEY_STATUS.ACTIVE:
         return <Badge variant="default">{t("ui.apiKey.status.active")}</Badge>
-      case 0:
+      case API_KEY_STATUS.DISABLED:
         return <Badge variant="secondary">{t("ui.apiKey.status.disabled")}</Badge>
-      case 2:
+      case API_KEY_STATUS.EXPIRED:
         return <Badge variant="destructive">{t("ui.apiKey.status.expired")}</Badge>
-      case 3: {
+      case API_KEY_STATUS.EXPIRING: {
         const days = apiKey.expiresAt ? getDaysUntilExpiry(apiKey.expiresAt) : 0
         return (
-          <Badge variant="outline" className="border-orange-400 text-orange-600 bg-orange-50 dark:bg-orange-950 dark:text-orange-400 dark:border-orange-600">
+          <Badge variant="warning">
             {t("ui.apiKey.status.expiring", { days })}
           </Badge>
         )
@@ -65,7 +65,7 @@ export function ApiKeyCard({
     }
   }
 
-  const maskedToken = `${apiKey.tokenPrefix}••••••••••`
+  const maskedToken = maskToken(apiKey.tokenPrefix)
 
   const expiryDisplay = apiKey.expiresAt
     ? formatRelativeTime(apiKey.expiresAt, t)
@@ -75,8 +75,8 @@ export function ApiKeyCard({
     ? formatRelativeTime(apiKey.lastUsedAt, t)
     : t("ui.apiKey.neverUsed")
 
-  const isActive = apiKey.status === 1
-  const isDisabled = apiKey.status === 0
+  const isActive = apiKey.status === API_KEY_STATUS.ACTIVE
+  const isDisabled = apiKey.status === API_KEY_STATUS.DISABLED
 
   return (
     <article
@@ -106,14 +106,17 @@ export function ApiKeyCard({
         </span>
       </div>
 
-      {/* Action buttons */}
-      <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      {/* Action buttons — always visible when expanded, hover-reveal on desktop */}
+      <div className={cn(
+        "absolute top-4 right-4 flex items-center gap-1 transition-opacity",
+        isExpanded ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+      )}>
         {(isActive || isDisabled) && (
           <Tooltip content={isActive ? t("ui.apiKey.disable") : t("ui.apiKey.enable")} side="top">
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg hover:bg-primary/10 hover:text-primary transition-all"
+              className="h-8 w-8 min-w-8 min-h-8 rounded-lg hover:bg-primary/10 hover:text-primary transition-all"
               onClick={(e) => {
                 e.stopPropagation()
                 onToggleDisable()
@@ -127,7 +130,7 @@ export function ApiKeyCard({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-lg text-destructive/70 hover:text-destructive hover:bg-destructive/10 transition-all"
+            className="h-8 w-8 min-w-8 min-h-8 rounded-lg text-destructive/70 hover:text-destructive hover:bg-destructive/10 transition-all"
             onClick={(e) => {
               e.stopPropagation()
               onDelete()

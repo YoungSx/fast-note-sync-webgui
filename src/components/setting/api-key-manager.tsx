@@ -82,7 +82,7 @@ export function ApiKeyManager({ onBack }: ApiKeyManagerProps) {
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       ) : keys.length === 0 ? (
-        <div className="rounded-xl border border-border bg-card p-24 text-center">
+        <div className="rounded-xl border border-border bg-card py-16 px-8 text-center">
           <div className="p-4 rounded-full bg-muted w-16 h-16 flex items-center justify-center mx-auto mb-4">
             <Key className="h-8 w-8 text-muted-foreground" />
           </div>

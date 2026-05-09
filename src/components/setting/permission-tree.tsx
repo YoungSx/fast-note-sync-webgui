@@ -331,15 +331,36 @@ interface PermissionTreeProps {
   vault: string
   apiKeyId: number
   onPoliciesChange: (nodes: PermissionNode[]) => void
+  onDirtyChange?: (isDirty: boolean) => void
+  savedSignal?: number
 }
 
-export function PermissionTree({ vault, apiKeyId, onPoliciesChange }: PermissionTreeProps) {
+function nodesEqual(a: PermissionNode[], b: PermissionNode[]): boolean {
+  // Compare only permission-related fields, ignoring display-only fields
+  function extract(nodes: PermissionNode[]): Array<{ path: string; permission: string; isOverridden: boolean }> {
+    const flat: Array<{ path: string; permission: string; isOverridden: boolean }> = []
+    function walk(ns: PermissionNode[]) {
+      for (const n of ns) {
+        flat.push({ path: n.path, permission: n.permission, isOverridden: n.isOverridden })
+        if (n.children.length > 0) walk(n.children)
+      }
+    }
+    walk(nodes)
+    return flat
+  }
+  const ja = JSON.stringify(extract(a))
+  const jb = JSON.stringify(extract(b))
+  return ja === jb
+}
+
+export function PermissionTree({ vault, apiKeyId, onPoliciesChange, onDirtyChange, savedSignal }: PermissionTreeProps) {
   const { t } = useTranslation()
   const { handleGetPolicies, handleGetFolderTree } = useApiKeyHandle()
 
   const [nodes, setNodes] = useState<PermissionNode[]>([])
   const [loading, setLoading] = useState(true)
   const [expandedPaths, setExpandedPaths] = useState<Set<string>>(new Set([""]))
+  const [baseline, setBaseline] = useState<PermissionNode[]>([])
 
   // Fetch data when vault / apiKeyId changes
   useEffect(() => {
@@ -358,7 +379,9 @@ export function PermissionTree({ vault, apiKeyId, onPoliciesChange }: Permission
 
     Promise.all([policiesP, treeP])
       .then(([policies, folderTree]) => {
-        setNodes(toPermissionTree(policies, folderTree))
+        const tree = toPermissionTree(policies, folderTree)
+        setNodes(tree)
+        setBaseline(tree)
         setExpandedPaths(new Set([""]))
       })
       .finally(() => setLoading(false))
@@ -368,6 +391,19 @@ export function PermissionTree({ vault, apiKeyId, onPoliciesChange }: Permission
   useEffect(() => {
     if (nodes.length > 0) onPoliciesChange(nodes)
   }, [nodes, onPoliciesChange])
+
+  // Emit dirty state
+  useEffect(() => {
+    if (baseline.length === 0) return
+    onDirtyChange?.(!nodesEqual(nodes, baseline))
+  }, [nodes, baseline, onDirtyChange])
+
+  // Reset baseline on save
+  useEffect(() => {
+    if (savedSignal !== undefined && savedSignal > 0 && nodes.length > 0) {
+      setBaseline(structuredClone(nodes))
+    }
+  }, [savedSignal])
 
   const handleToggleExpand = useCallback((path: string) => {
     setExpandedPaths((prev) => {
@@ -416,6 +452,11 @@ export function PermissionTree({ vault, apiKeyId, onPoliciesChange }: Permission
           />
         ))}
       </div>
+
+      {/* Inheritance hint */}
+      <p className="text-xs text-muted-foreground leading-relaxed">
+        {t("ui.apiKey.permission.inheritanceHint")}
+      </p>
 
       {/* Quick-set bar */}
       <div className="flex items-center gap-2 flex-wrap">

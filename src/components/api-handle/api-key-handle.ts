@@ -15,11 +15,9 @@ import env from "@/env.ts";
 
 
 export function useApiKeyHandle() {
-    const token = localStorage.getItem("token")!
-
     const getHeaders = useCallback(() => ({
-        ...buildApiHeaders({ token }),
-    }), [token])
+        ...buildApiHeaders({ token: localStorage.getItem("token") ?? "" }),
+    }), [])
 
     /**
      * 获取 API Key 列表

@@ -94,11 +94,11 @@ export function CreateApiKeyDialog({ open, onOpenChange, onCreated }: CreateApiK
     const handleCopy = useCallback(async () => {
         try {
             await navigator.clipboard.writeText(token)
-            toast.success(t("ui.apiKey.copied"))
+            toast.success(t("ui.common.copied"))
             setCopied(true)
             setTimeout(() => setCopied(false), 2000)
         } catch {
-            toast.error("Copy failed")
+            toast.error(t("ui.apiKey.copyFailed"))
         }
     }, [token, t])
 
@@ -191,7 +191,7 @@ export function CreateApiKeyDialog({ open, onOpenChange, onCreated }: CreateApiK
                 ) : (
                     <div className="space-y-4 pt-2">
                         {/* Warning */}
-                        <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:border-amber-800 dark:text-amber-200">
+                        <div className="rounded-lg bg-warning/15 border border-warning/30 p-3 text-sm text-warning-foreground">
                             {t("ui.apiKey.tokenWarning")}
                         </div>
 
